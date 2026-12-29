@@ -2,10 +2,6 @@ name: Gerar IPA 3105
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
 
 permissions:
   contents: read
@@ -18,28 +14,24 @@ jobs:
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
-      - name: Preparar projeto
+      - name: Descompactar projeto
         shell: bash
         run: |
-          set -euo pipefail
+          set -e
 
-          SOURCE_ROOT="<LaTex>RUNNER_TEMP/3105-source"           mkdir -p "</LaTex>SOURCE_ROOT"
+          mkdir -p "<LaTex>RUNNER_TEMP/source"            unzip -oq \             "</LaTex>GITHUB_WORKSPACE/3105-GITHUB-PRonto.zip" \
+            -d "<LaTex>RUNNER_TEMP/source"            test -d "</LaTex>RUNNER_TEMP/source/ThreeOneOSFive.xcodeproj"
 
-          for ARCHIVE in "<LaTex>GITHUB_WORKSPACE"/*.zip; do             [ -f "</LaTex>ARCHIVE" ] && unzip -oq "<LaTex>ARCHIVE" -d "</LaTex>SOURCE_ROOT"
-          done
+          echo "PROJECT_PATH=<LaTex>RUNNER_TEMP/source/ThreeOneOSFive.xcodeproj" >> "</LaTex>GITHUB_ENV"
 
-          PROJECT_PATH="<LaTex>(             python3 -c 'import os,sys; print(next((os.path.join(root,d) for base in sys.argv[1:] for root,dirs,files in os.walk(base) for d in dirs if d=="ThreeOneOSFive.xcodeproj"), ""))' \             "</LaTex>GITHUB_WORKSPACE" \
-            "<LaTex>SOURCE_ROOT"           )"            test -n "</LaTex>PROJECT_PATH"
+      - name: Compilar projeto
+        shell: bash
+        run: |
+          set -e
 
-          echo "Projeto encontrado: <LaTex>PROJECT_PATH"           echo "PROJECT_PATH=</LaTex>PROJECT_PATH" >> "<LaTex>GITHUB_ENV"        - name: Compilar projeto 3105         shell: bash         run: |           set -euo pipefail            xcodebuild \             -project "</LaTex>PROJECT_PATH" \
-            -scheme "3105" \
-            -configuration "Release" \
-            -sdk iphoneos \
-            -destination "generic/platform=iOS" \
-            -derivedDataPath "$RUNNER_TEMP/build" \
+          xcodebuild \
+            -project "<LaTex>PROJECT_PATH" \             -scheme 3105 \             -configuration Release \             -sdk iphoneos \             -destination "generic/platform=iOS" \             -derivedDataPath "</LaTex>RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -50,20 +42,19 @@ jobs:
       - name: Criar IPA
         shell: bash
         run: |
-          set -euo pipefail
+          set -e
 
-          APP="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"
+          APP="<LaTex>RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"            test -x "</LaTex>APP/3105"
 
-          test -x "<LaTex>APP/3105"            rm -rf "</LaTex>RUNNER_TEMP/Payload"
-          mkdir -p "<LaTex>RUNNER_TEMP/Payload"            ditto "</LaTex>APP" "<LaTex>RUNNER_TEMP/Payload/3105.app"            cd "</LaTex>RUNNER_TEMP"
-          zip -qry "3105.ipa" "Payload"
-          unzip -tq "3105.ipa"
+          mkdir -p "<LaTex>RUNNER_TEMP/Payload"            cp -R "</LaTex>APP" "<LaTex>RUNNER_TEMP/Payload/3105.app"            cd "</LaTex>RUNNER_TEMP"
 
-      - name: Disponibilizar IPA
+          zip -qry 3105.ipa Payload
+
+          unzip -tq 3105.ipa
+
+      - name: Enviar IPA
         uses: actions/upload-artifact@v4
         with:
           name: 3105-IPA
           path: ${{ runner.temp }}/3105.ipa
           if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
