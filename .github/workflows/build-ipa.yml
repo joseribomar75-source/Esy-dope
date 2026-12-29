@@ -28,16 +28,15 @@ jobs:
 
           SOURCE_ROOT="<LaTex>RUNNER_TEMP/3105-source"           mkdir -p "</LaTex>SOURCE_ROOT"
 
-          find "<LaTex>GITHUB_WORKSPACE" \             -maxdepth 1 \             -type f \             -name "*.zip" \             -exec unzip -oq "{}" -d "</LaTex>SOURCE_ROOT" \;
+          find "<LaTex>GITHUB_WORKSPACE" \             -type f \             -name "*.zip" \             -exec unzip -oq "{}" -d "</LaTex>SOURCE_ROOT" \;
 
           PROJECT="<LaTex>(find "</LaTex>GITHUB_WORKSPACE" "<LaTex>SOURCE_ROOT" \             -type d \             -name "ThreeOneOSFive.xcodeproj" \             -print -quit)"            test -n "</LaTex>PROJECT" || {
             echo "ERRO: ThreeOneOSFive.xcodeproj nao encontrado"
-            find "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" -maxdepth 5 -print
+            find "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" -print
             exit 1
           }
 
-          echo "Projeto encontrado:"
-          echo "<LaTex>PROJECT"           echo "PROJECT_PATH=</LaTex>PROJECT" >> "<LaTex>GITHUB_ENV"        - name: Compilar projeto 3105         shell: bash         run: |           set -euo pipefail            xcodebuild \             -project "</LaTex>PROJECT_PATH" \
+          echo "Projeto encontrado: <LaTex>PROJECT"           echo "PROJECT_PATH=</LaTex>PROJECT" >> "<LaTex>GITHUB_ENV"        - name: Compilar projeto 3105         shell: bash         run: |           set -euo pipefail            xcodebuild \             -project "</LaTex>PROJECT_PATH" \
             -scheme "3105" \
             -configuration "Release" \
             -sdk iphoneos \
