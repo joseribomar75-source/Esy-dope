@@ -19,42 +19,50 @@ jobs:
         shell: bash
         run: |
           set -e
-
-          mkdir -p "<LaTex>RUNNER_TEMP/source"            unzip -oq \             "</LaTex>GITHUB_WORKSPACE/3105-GITHUB-PRonto.zip" \
-            -d "<LaTex>RUNNER_TEMP/source"            test -d "</LaTex>RUNNER_TEMP/source/ThreeOneOSFive.xcodeproj"
-
-          echo "PROJECT_PATH=<LaTex>RUNNER_TEMP/source/ThreeOneOSFive.xcodeproj" >> "</LaTex>GITHUB_ENV"
+          rm -rf source
+          mkdir source
+          unzip -oq 3105-GITHUB-PRonto.zip -d source
+          test -d source/ThreeOneOSFive.xcodeproj
 
       - name: Compilar projeto
         shell: bash
         run: |
           set -e
+          rm -rf build
 
           xcodebuild \
-            -project "<LaTex>PROJECT_PATH" \             -scheme 3105 \             -configuration Release \             -sdk iphoneos \             -destination "generic/platform=iOS" \             -derivedDataPath "</LaTex>RUNNER_TEMP/build" \
+            -project source/ThreeOneOSFive.xcodeproj \
+            -scheme 3105 \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination generic/platform=iOS \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY= \
             CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="" \
+            DEVELOPMENT_TEAM= \
             build
 
       - name: Criar IPA
         shell: bash
         run: |
           set -e
+          rm -rf Payload 3105.ipa
+          mkdir Payload
 
-          APP="<LaTex>RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"            test -x "</LaTex>APP/3105"
+          test -x build/Build/Products/Release-iphoneos/3105.app/3105
 
-          mkdir -p "<LaTex>RUNNER_TEMP/Payload"            cp -R "</LaTex>APP" "<LaTex>RUNNER_TEMP/Payload/3105.app"            cd "</LaTex>RUNNER_TEMP"
+          cp -R \
+            build/Build/Products/Release-iphoneos/3105.app \
+            Payload/3105.app
 
           zip -qry 3105.ipa Payload
-
           unzip -tq 3105.ipa
 
-      - name: Enviar IPA
+      - name: Disponibilizar IPA
         uses: actions/upload-artifact@v4
         with:
           name: 3105-IPA
-          path: ${{ runner.temp }}/3105.ipa
+          path: 3105.ipa
           if-no-files-found: error
