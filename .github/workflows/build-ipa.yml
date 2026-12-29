@@ -28,20 +28,21 @@ jobs:
 
           SOURCE_ROOT="<LaTex>RUNNER_TEMP/3105-source"           mkdir -p "</LaTex>SOURCE_ROOT"
 
-          for ARCHIVE in "<LaTex>GITHUB_WORKSPACE"/*.zip; do             if [ -f "</LaTex>ARCHIVE" ]; then
-              echo "Descompactando <LaTex>ARCHIVE"               unzip -oq "</LaTex>ARCHIVE" -d "<LaTex>SOURCE_ROOT"             fi           done            PROJECT="</LaTex>(find "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" -type d -name "ThreeOneOSFive.xcodeproj" -print -quit)"
+          find "<LaTex>GITHUB_WORKSPACE" \             -maxdepth 1 \             -type f \             -name "*.zip" \             -exec unzip -oq "{}" -d "</LaTex>SOURCE_ROOT" \;
 
-          if [ -z "<LaTex>PROJECT" ]; then             echo "ERRO: projeto ThreeOneOSFive.xcodeproj nao encontrado"             find "</LaTex>GITHUB_WORKSPACE" "<LaTex>SOURCE_ROOT" -maxdepth 5 -print             exit 1           fi            echo "Projeto encontrado:"           echo "</LaTex>PROJECT"
+          PROJECT="<LaTex>(find "</LaTex>GITHUB_WORKSPACE" "<LaTex>SOURCE_ROOT" \             -type d \             -name "ThreeOneOSFive.xcodeproj" \             -print -quit)"            test -n "</LaTex>PROJECT" || {
+            echo "ERRO: ThreeOneOSFive.xcodeproj nao encontrado"
+            find "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" -maxdepth 5 -print
+            exit 1
+          }
 
-          echo "PROJECT_PATH=<LaTex>PROJECT" >> "</LaTex>GITHUB_ENV"
-
-      - name: Compilar projeto 3105
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          xcodebuild \
-            -project "<LaTex>PROJECT_PATH" \             -scheme "3105" \             -configuration "Release" \             -sdk iphoneos \             -destination "generic/platform=iOS" \             -derivedDataPath "</LaTex>RUNNER_TEMP/build" \
+          echo "Projeto encontrado:"
+          echo "<LaTex>PROJECT"           echo "PROJECT_PATH=</LaTex>PROJECT" >> "<LaTex>GITHUB_ENV"        - name: Compilar projeto 3105         shell: bash         run: |           set -euo pipefail            xcodebuild \             -project "</LaTex>PROJECT_PATH" \
+            -scheme "3105" \
+            -configuration "Release" \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -54,14 +55,23 @@ jobs:
         run: |
           set -euo pipefail
 
-          APP="<LaTex>RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"            if [ ! -x "</LaTex>APP/3105" ]; then
-            echo "ERRO: 3105.app nao foi gerado"
-            find "<LaTex>RUNNER_TEMP/build" -name "*.app" -print             exit 1           fi            rm -rf "</LaTex>RUNNER_TEMP/Payload"
-          rm -f "<LaTex>RUNNER_TEMP/3105.ipa"            mkdir -p "</LaTex>RUNNER_TEMP/Payload"
+          APP="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"
 
-          ditto "<LaTex>APP" "</LaTex>RUNNER_TEMP/Payload/3105.app"
+          test -x "<LaTex>APP/3105" || {             echo "ERRO: 3105.app nao foi gerado"             find "</LaTex>RUNNER_TEMP/build" -name "*.app" -print
+            exit 1
+          }
 
-          cd "<LaTex>RUNNER_TEMP"            zip -qry "3105.ipa" "Payload"           unzip -tq "3105.ipa"        - name: Disponibilizar IPA         uses: actions/upload-artifact@v4         with:           name: 3105-IPA           path:</LaTex>{{ runner.temp }}/3105.ipa
+          rm -rf "<LaTex>RUNNER_TEMP/Payload"           rm -f "</LaTex>RUNNER_TEMP/3105.ipa"
+
+          mkdir -p "<LaTex>RUNNER_TEMP/Payload"           ditto "</LaTex>APP" "<LaTex>RUNNER_TEMP/Payload/3105.app"            cd "</LaTex>RUNNER_TEMP"
+          zip -qry "3105.ipa" "Payload"
+          unzip -tq "3105.ipa"
+
+      - name: Disponibilizar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3105-IPA
+          path: ${{ runner.temp }}/3105.ipa
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
