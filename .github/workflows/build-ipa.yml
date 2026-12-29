@@ -28,11 +28,30 @@ jobs:
 
           SOURCE_ROOT="<LaTex>RUNNER_TEMP/3105-source"           mkdir -p "</LaTex>SOURCE_ROOT"
 
-          find "<LaTex>GITHUB_WORKSPACE" \             -type f \             -name "*.zip" \             -exec unzip -oq "{}" -d "</LaTex>SOURCE_ROOT" \;
+          for ARCHIVE in "<LaTex>GITHUB_WORKSPACE"/*.zip; do             [ -f "</LaTex>ARCHIVE" ] || continue
+            echo "Descompactando <LaTex>ARCHIVE"             unzip -oq "</LaTex>ARCHIVE" -d "<LaTex>SOURCE_ROOT"           done            PROJECT="</LaTex>(
+            python3 - "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" <<'PY'
+import os
+import sys
 
-          PROJECT="<LaTex>(find "</LaTex>GITHUB_WORKSPACE" "<LaTex>SOURCE_ROOT" \             -type d \             -name "ThreeOneOSFive.xcodeproj" \             -print -quit)"            test -n "</LaTex>PROJECT" || {
+roots = sys.argv[1:]
+
+for root in roots:
+    if not os.path.isdir(root):
+        continue
+
+    for current, directories, files in os.walk(root):
+        for directory in directories:
+            if directory == "ThreeOneOSFive.xcodeproj":
+                print(os.path.join(current, directory))
+                raise SystemExit(0)
+
+raise SystemExit(1)
+PY
+          )" || {
             echo "ERRO: ThreeOneOSFive.xcodeproj nao encontrado"
-            find "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" -print
+            echo "Conteudo do repositorio:"
+            ls -la "<LaTex>GITHUB_WORKSPACE"             echo "Conteudo descompactado:"             ls -la "</LaTex>SOURCE_ROOT"
             exit 1
           }
 
@@ -56,7 +75,7 @@ jobs:
 
           APP="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"
 
-          test -x "<LaTex>APP/3105" || {             echo "ERRO: 3105.app nao foi gerado"             find "</LaTex>RUNNER_TEMP/build" -name "*.app" -print
+          test -x "<LaTex>APP/3105" || {             echo "ERRO: 3105.app nao foi gerado"             ls -la "</LaTex>RUNNER_TEMP/build"
             exit 1
           }
 
