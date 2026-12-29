@@ -28,34 +28,13 @@ jobs:
 
           SOURCE_ROOT="<LaTex>RUNNER_TEMP/3105-source"           mkdir -p "</LaTex>SOURCE_ROOT"
 
-          for ARCHIVE in "<LaTex>GITHUB_WORKSPACE"/*.zip; do             [ -f "</LaTex>ARCHIVE" ] || continue
-            echo "Descompactando <LaTex>ARCHIVE"             unzip -oq "</LaTex>ARCHIVE" -d "<LaTex>SOURCE_ROOT"           done            PROJECT="</LaTex>(
-            python3 - "<LaTex>GITHUB_WORKSPACE" "</LaTex>SOURCE_ROOT" <<'PY'
-import os
-import sys
+          for ARCHIVE in "<LaTex>GITHUB_WORKSPACE"/*.zip; do             [ -f "</LaTex>ARCHIVE" ] && unzip -oq "<LaTex>ARCHIVE" -d "</LaTex>SOURCE_ROOT"
+          done
 
-roots = sys.argv[1:]
+          PROJECT_PATH="<LaTex>(             python3 -c 'import os,sys; print(next((os.path.join(root,d) for base in sys.argv[1:] for root,dirs,files in os.walk(base) for d in dirs if d=="ThreeOneOSFive.xcodeproj"), ""))' \             "</LaTex>GITHUB_WORKSPACE" \
+            "<LaTex>SOURCE_ROOT"           )"            test -n "</LaTex>PROJECT_PATH"
 
-for root in roots:
-    if not os.path.isdir(root):
-        continue
-
-    for current, directories, files in os.walk(root):
-        for directory in directories:
-            if directory == "ThreeOneOSFive.xcodeproj":
-                print(os.path.join(current, directory))
-                raise SystemExit(0)
-
-raise SystemExit(1)
-PY
-          )" || {
-            echo "ERRO: ThreeOneOSFive.xcodeproj nao encontrado"
-            echo "Conteudo do repositorio:"
-            ls -la "<LaTex>GITHUB_WORKSPACE"             echo "Conteudo descompactado:"             ls -la "</LaTex>SOURCE_ROOT"
-            exit 1
-          }
-
-          echo "Projeto encontrado: <LaTex>PROJECT"           echo "PROJECT_PATH=</LaTex>PROJECT" >> "<LaTex>GITHUB_ENV"        - name: Compilar projeto 3105         shell: bash         run: |           set -euo pipefail            xcodebuild \             -project "</LaTex>PROJECT_PATH" \
+          echo "Projeto encontrado: <LaTex>PROJECT_PATH"           echo "PROJECT_PATH=</LaTex>PROJECT_PATH" >> "<LaTex>GITHUB_ENV"        - name: Compilar projeto 3105         shell: bash         run: |           set -euo pipefail            xcodebuild \             -project "</LaTex>PROJECT_PATH" \
             -scheme "3105" \
             -configuration "Release" \
             -sdk iphoneos \
@@ -75,13 +54,8 @@ PY
 
           APP="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/3105.app"
 
-          test -x "<LaTex>APP/3105" || {             echo "ERRO: 3105.app nao foi gerado"             ls -la "</LaTex>RUNNER_TEMP/build"
-            exit 1
-          }
-
-          rm -rf "<LaTex>RUNNER_TEMP/Payload"           rm -f "</LaTex>RUNNER_TEMP/3105.ipa"
-
-          mkdir -p "<LaTex>RUNNER_TEMP/Payload"           ditto "</LaTex>APP" "<LaTex>RUNNER_TEMP/Payload/3105.app"            cd "</LaTex>RUNNER_TEMP"
+          test -x "<LaTex>APP/3105"            rm -rf "</LaTex>RUNNER_TEMP/Payload"
+          mkdir -p "<LaTex>RUNNER_TEMP/Payload"            ditto "</LaTex>APP" "<LaTex>RUNNER_TEMP/Payload/3105.app"            cd "</LaTex>RUNNER_TEMP"
           zip -qry "3105.ipa" "Payload"
           unzip -tq "3105.ipa"
 
